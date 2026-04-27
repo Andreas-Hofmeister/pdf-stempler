@@ -57,7 +57,9 @@ root = tk.Tk()
 root.title("PDF Stempeln")
 root.geometry("400x500")
 
-file_path = filedialog.askopenfilename()
+file_path = filedialog.askopenfilename(parent=root)
+
+root.focus_force()
 
 # 1. Create a frame for the numeric inputs
 input_frame = tk.Frame(root, padx=20, pady=20)
