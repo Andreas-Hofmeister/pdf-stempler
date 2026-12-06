@@ -26,6 +26,36 @@ def draw_white_box_and_text(input_pdf, output_pdf, page_num, rect_coords, text, 
     doc.save(output_pdf)
     doc.close()
 
+def has_selection(widget: tk.Misc) -> bool:
+  if isinstance(widget, tk.Entry):
+    return bool(widget.selection_present())
+  if isinstance(widget, tk.Text):  # Covers ScrolledText as well
+    return bool(widget.tag_ranges("sel"))
+  return False
+
+
+def delete_selection(widget: tk.Misc) -> None:
+  if isinstance(widget, tk.Entry):
+    widget.delete(tk.SEL_FIRST, tk.SEL_LAST)
+  elif isinstance(widget, tk.Text):
+    widget.delete("sel.first", "sel.last")
+
+def paste_into_focused_widget(event: tk.Event) -> None:
+  focused_widget = event.widget.winfo_toplevel().focus_get()
+  if not isinstance(focused_widget, (tk.Entry, tk.Text)):
+    return
+
+  try:
+    clipboard_text = focused_widget.clipboard_get()
+  except tk.TclError:
+    return  # Clipboard is empty or unavailable
+
+  if has_selection(focused_widget):
+    delete_selection(focused_widget)
+
+  focused_widget.insert(tk.INSERT, clipboard_text)
+  focused_widget.focus_set()
+
 def stamp():
     global file_path
 
@@ -48,8 +78,8 @@ def stamp():
 defaults = {
     "X": "44",
     "Y": "141",
-    "Breite": "136",
-    "Höhe": "43",
+    "Breite": "134",
+    "Höhe": "41",
     "Schriftgröße": "7"
 }
 
@@ -86,6 +116,9 @@ text_box.pack(padx=20, pady=5, fill="both", expand=True)
 # 3. Submit Button
 submit_btn = tk.Button(root, text="Stempeln", command=stamp)
 submit_btn.pack(pady=20)
+
+for button in ("<Button-3>", "<Button-2>"):
+  root.bind(button, paste_into_focused_widget)
 
 root.mainloop()
 
